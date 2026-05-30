@@ -29,6 +29,9 @@ hopoocolor = "hopoocolor.__main__:main"
 [tool.setuptools.packages.find]
 include = ["hopoocolor*"]
 
+[tool.setuptools.package-data]
+hopoocolor = ["py.typed"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
