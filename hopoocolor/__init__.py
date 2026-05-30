@@ -11,6 +11,7 @@ from ._exceptions import (
     ProtocolError,
 )
 from ._parser import Measurement
+from ._version import __version__
 from .device import HopooDevice, connect
 
 __all__ = [
@@ -21,5 +22,6 @@ __all__ = [
     "Measurement",
     "MeasurementError",
     "ProtocolError",
+    "__version__",
     "connect",
 ]

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hopoocolor"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Python access to Hopoocolor spectroradiometers"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,6 +28,9 @@ hopoocolor = "hopoocolor.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["hopoocolor*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "hopoocolor._version.__version__" }
 
 [tool.setuptools.package-data]
 hopoocolor = ["py.typed"]
