@@ -83,6 +83,16 @@ If a freshly plugged device fails with `PermissionError`, wait a moment and
 retry. Some systems assign final device ownership shortly after the kernel
 creates the `/dev/ttyACM*` node.
 
+The device should be opened soon after USB enumeration. If no host serial
+session is established within the device's startup window, later communication
+will fail with USB-level errors such as `device descriptor read/64, error -71`
+or `device not accepting address ..., error -71`.
+
+The library handles this with two related safeguards. Opening the port asserts
+the serial control lines immediately so the startup window is not missed. The
+default keep-alive then keeps the claimed serial session active while the CLI
+waits for measurements.
+
 ## CSV Files
 
 CSV files are written using GBK encoding and a row-oriented compatible

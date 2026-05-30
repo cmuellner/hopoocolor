@@ -51,6 +51,8 @@ def open_port(port: str) -> SerialPort:
         stopbits=1,
         timeout=2.0,
     )
+    # The device must see an active host serial session shortly after USB
+    # enumeration, otherwise later command reads will fail with USB timeouts.
     s.dtr = True
     s.rts = True
     time.sleep(_PORT_OPEN_SETTLE_S)

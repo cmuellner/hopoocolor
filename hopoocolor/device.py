@@ -155,6 +155,8 @@ class HopooDevice:
             try:
                 if self._closed:
                     return
+                # Keep the already-claimed serial session active while idle so
+                # the device does not enter its post-enumeration timeout state.
                 self._s.dtr = True
                 self._s.rts = True
                 read_device_status(self._s, timeout=0.2)
