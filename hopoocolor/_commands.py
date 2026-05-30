@@ -5,10 +5,8 @@
 
 import struct
 
-import serial
-
 from ._exceptions import ProtocolError
-from ._transport import read_exact, send_recv, write_command
+from ._transport import SerialPort, read_exact, send_recv, write_command
 
 _PFX = 0x8C
 _IDENTIFY_RESPONSE_LEN = 16
@@ -43,7 +41,7 @@ def _require_response(
         raise ProtocolError(f"{cmd_name}: bad echo ({_hex(resp)})")
 
 
-def identify(s: serial.Serial) -> tuple[str, int]:
+def identify(s: SerialPort) -> tuple[str, int]:
     """Send 8c00; return (model_string, serial_number)."""
     cmd = bytes([_PFX, 0x00])
     resp = send_recv(s, cmd, n=_IDENTIFY_RESPONSE_LEN)
@@ -54,7 +52,7 @@ def identify(s: serial.Serial) -> tuple[str, int]:
 
 
 def read_device_status(
-    s: serial.Serial,
+    s: SerialPort,
     *,
     ready_for_measurement: bool = False,
     timeout: float = 2.0,
@@ -72,7 +70,7 @@ def read_device_status(
     return resp
 
 
-def integration_time(s: serial.Serial) -> tuple[int, int, bytes]:
+def integration_time(s: SerialPort) -> tuple[int, int, bytes]:
     """Send 8c05; drain all response bytes (including ADC streaming frames).
 
     Returns (integration_us, flag_byte, raw_extra) where raw_extra holds any
@@ -89,7 +87,7 @@ def integration_time(s: serial.Serial) -> tuple[int, int, bytes]:
     return int_us, flag, extra
 
 
-def fetch_measurement_record(s: serial.Serial) -> bytes:
+def fetch_measurement_record(s: SerialPort) -> bytes:
     """Request and read the main 3000-byte measurement record."""
     cmd = bytes([_PFX, 0x13])
     write_command(s, cmd)
@@ -115,14 +113,14 @@ def fetch_measurement_record(s: serial.Serial) -> bytes:
     return data
 
 
-def ack(s: serial.Serial) -> None:
+def ack(s: SerialPort) -> None:
     """Send 8c25 acknowledgement."""
     cmd = bytes([_PFX, 0x25])
     resp = send_recv(s, cmd, n=_ACK_RESPONSE_LEN)
     _require_response("8c25", resp, cmd, expected_len=_ACK_RESPONSE_LEN)
 
 
-def cal_params(s: serial.Serial) -> bytes:
+def cal_params(s: SerialPort) -> bytes:
     """Send 8c2a; return 33-byte calibration parameter block."""
     cmd = bytes([_PFX, 0x2A])
     resp = send_recv(s, cmd, n=_CAL_PARAMS_RESPONSE_LEN)
@@ -130,7 +128,7 @@ def cal_params(s: serial.Serial) -> bytes:
     return resp
 
 
-def mode_status(s: serial.Serial, value: int = 1) -> bytes:
+def mode_status(s: SerialPort, value: int = 1) -> bytes:
     """Enter the known measurement-mode status exchange."""
     if value != 1:
         raise ValueError("only 8c0e value 1 is supported")
@@ -146,7 +144,7 @@ def mode_status(s: serial.Serial, value: int = 1) -> bytes:
     return resp
 
 
-def read_followup_block(s: serial.Serial) -> bytes:
+def read_followup_block(s: SerialPort) -> bytes:
     """Read the 802-byte follow-up block sent after measurement records."""
     cmd = bytes([_PFX, 0x3A])
     resp = send_recv(s, cmd, n=_FOLLOWUP_BLOCK_LEN, timeout=5.0)

@@ -185,7 +185,7 @@ _END_WAVE_OFFSET = 0xBB4
 
 
 def _f32(data: bytes, offset: int) -> float:
-    return struct.unpack_from("<f", data, offset)[0]
+    return float(struct.unpack_from("<f", data, offset)[0])
 
 
 def _ascii_z(data: bytes) -> str:

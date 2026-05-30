@@ -103,6 +103,7 @@ Run the basic local quality check:
 ```sh
 python -m unittest discover
 python -m compileall hopoocolor tests
+python -m mypy
 ```
 
 If the development dependencies are installed, run Ruff as well:

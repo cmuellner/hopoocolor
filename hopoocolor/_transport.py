@@ -6,6 +6,7 @@
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Protocol, cast
 
 import serial
 import serial.tools.list_ports
@@ -17,15 +18,31 @@ _PORT_OPEN_SETTLE_S = 0.1
 _READ_CHUNK_SIZE = 4096
 
 
+class SerialPort(Protocol):
+    timeout: float | None
+    dtr: bool
+    rts: bool
+
+    def reset_input_buffer(self) -> None: ...
+
+    def write(self, data: bytes) -> int | None: ...
+
+    def flush(self) -> None: ...
+
+    def read(self, size: int) -> bytes: ...
+
+    def close(self) -> None: ...
+
+
 def find_port() -> str | None:
     """Return the first serial port matching the device's USB VID/PID, or None."""
     for info in serial.tools.list_ports.comports():
         if info.vid == _USB_VID and info.pid == _USB_PID:
-            return info.device
+            return str(info.device)
     return None
 
 
-def open_port(port: str) -> serial.Serial:
+def open_port(port: str) -> SerialPort:
     s = serial.Serial(
         port,
         baudrate=_BAUD,
@@ -38,10 +55,10 @@ def open_port(port: str) -> serial.Serial:
     s.rts = True
     time.sleep(_PORT_OPEN_SETTLE_S)
     s.reset_input_buffer()
-    return s
+    return cast(SerialPort, s)
 
 
-def write_command(s: serial.Serial, cmd: bytes) -> None:
+def write_command(s: SerialPort, cmd: bytes) -> None:
     """Start a new command transaction."""
     s.reset_input_buffer()
     s.write(cmd)
@@ -49,7 +66,7 @@ def write_command(s: serial.Serial, cmd: bytes) -> None:
 
 
 @contextmanager
-def _temporary_timeout(s: serial.Serial, timeout: float) -> Iterator[None]:
+def _temporary_timeout(s: SerialPort, timeout: float) -> Iterator[None]:
     previous_timeout = s.timeout
     s.timeout = timeout
     try:
@@ -58,13 +75,13 @@ def _temporary_timeout(s: serial.Serial, timeout: float) -> Iterator[None]:
         s.timeout = previous_timeout
 
 
-def read_exact(s: serial.Serial, n: int, timeout: float = 2.0) -> bytes:
+def read_exact(s: SerialPort, n: int, timeout: float = 2.0) -> bytes:
     """Read up to n bytes without disturbing already buffered data."""
     with _temporary_timeout(s, timeout):
         return s.read(n)
 
 
-def read_until_silence(s: serial.Serial, timeout: float = 0.3) -> bytes:
+def read_until_silence(s: SerialPort, timeout: float = 0.3) -> bytes:
     """Read chunks until the device is silent for one timeout interval."""
     with _temporary_timeout(s, timeout):
         chunks: list[bytes] = []
@@ -76,7 +93,7 @@ def read_until_silence(s: serial.Serial, timeout: float = 0.3) -> bytes:
         return b"".join(chunks)
 
 
-def send_recv(s: serial.Serial, cmd: bytes, n: int | None = None, timeout: float = 2.0) -> bytes:
+def send_recv(s: SerialPort, cmd: bytes, n: int | None = None, timeout: float = 2.0) -> bytes:
     """Send cmd, then read exactly n bytes (if given) or read until silence."""
     write_command(s, cmd)
     if n is not None:

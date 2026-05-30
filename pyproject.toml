@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "mypy>=1.15",
     "ruff>=0.11",
 ]
 
@@ -37,3 +38,11 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+[tool.mypy]
+strict = true
+files = ["hopoocolor"]
+
+[[tool.mypy.overrides]]
+module = ["serial", "serial.tools.*"]
+ignore_missing_imports = true
