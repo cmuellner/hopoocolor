@@ -17,6 +17,9 @@ dependencies = [
     "pyserial>=3.5",
 ]
 
+[project.urls]
+Repository = "https://github.com/cmuellner/hopoocolor"
+
 [project.optional-dependencies]
 dev = [
     "mypy>=1.15",
