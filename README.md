@@ -43,6 +43,7 @@ hopoocolor
 
 The CLI waits for the device. Press Enter to take a measurement. Each
 measurement is written to a timestamped CSV file in the current directory.
+Use `--output-dir PATH` to write generated CSV files somewhere else.
 
 Basic library use:
 

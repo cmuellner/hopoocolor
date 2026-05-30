@@ -7,6 +7,7 @@ import argparse
 import datetime
 import sys
 import traceback
+from pathlib import Path
 
 from . import DeviceNotFoundError, HopooColorError, HopooDevice, Measurement, connect
 
@@ -27,18 +28,25 @@ def main() -> None:
     parser.add_argument(
         "--debug", action="store_true", help="print tracebacks for measurement errors"
     )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path.cwd(),
+        help="directory for timestamped CSV files",
+    )
     args = parser.parse_args()
 
     print("Waiting for device...", flush=True)
     try:
+        args.output_dir.mkdir(parents=True, exist_ok=True)
         with connect(args.port, timeout=args.timeout) as device:
-            _run_interactive_loop(device, debug=args.debug)
+            _run_interactive_loop(device, output_dir=args.output_dir, debug=args.debug)
     except (DeviceNotFoundError, OSError) as e:
         print(str(e), file=sys.stderr)
         sys.exit(1)
 
 
-def _run_interactive_loop(device: HopooDevice, *, debug: bool) -> None:
+def _run_interactive_loop(device: HopooDevice, *, output_dir: Path, debug: bool) -> None:
     print(f"Connected: {device.model}  SN {device.serial_number}\n")
     print("Press Enter to measure, q+Enter to quit.")
 
@@ -62,10 +70,10 @@ def _run_interactive_loop(device: HopooDevice, *, debug: bool) -> None:
             continue
 
         ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"{ts}.csv"
-        m.to_csv(filename)
+        path = output_dir / f"{ts}.csv"
+        m.to_csv(path)
 
-        print(f"\rSaved: {filename}")
+        print(f"\rSaved: {path}")
         print(_summary(m))
 
 
