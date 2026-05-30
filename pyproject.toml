@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hopoocolor"
+version = "0.1.0"
+description = "Python access to Hopoocolor spectroradiometers"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Christoph Müllner", email = "christophm30@gmail.com" },
+]
+dependencies = [
+    "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.11",
+]
+
+[project.scripts]
+hopoocolor = "hopoocolor.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["hopoocolor*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
